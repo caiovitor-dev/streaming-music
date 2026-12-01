@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -43,7 +44,7 @@ public class ArtistController {
     @GetMapping("/{id}")
     public ResponseEntity<ArtistProfileResponseDTO> getArtistById(@PathVariable UUID id){
 
-        ArtistProfileResponseDTO artistProfileResponse = artistService.toResponse(id);
+        ArtistProfileResponseDTO artistProfileResponse = artistService.toProfileResponse(id);
         return ResponseEntity.ok(artistProfileResponse);
     }
 }

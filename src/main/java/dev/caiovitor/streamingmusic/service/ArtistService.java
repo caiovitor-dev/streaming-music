@@ -66,9 +66,16 @@ public class ArtistService {
                 .orElseThrow(() -> new ArtistNotFoundException("Artist not found"));
     }
 
-    public ArtistProfileResponseDTO toResponse(UUID id){
+    public ArtistProfileResponseDTO toProfileResponse(UUID id){
+      return toProfileResponse(findById(id));
+    }
 
-        Artist artist = findById(id);
+    public ArtistProfileResponseDTO toProfileResponse(CustomUserDetails userDetails){
+        return toProfileResponse(findArtistByUserId(userDetails.getUser().getId()));
+    }
+
+
+    public ArtistProfileResponseDTO toProfileResponse(Artist artist){
 
         ArtistProfileResponseDTO artistProfileResponse = artistMapper.toArtistProfileResponse(artist);
 
@@ -76,9 +83,7 @@ public class ArtistService {
                 resolveFileUrl(artistProfileResponse.profileImageUrl()),
                 resolveFileUrl(artistProfileResponse.profileBannerUrl())
         );
-
     }
-
 
     public Artist findArtistByUserId(UUID id) {
        return artistRepository.findByUserId(id)
