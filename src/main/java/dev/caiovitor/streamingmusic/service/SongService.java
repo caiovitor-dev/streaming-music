@@ -137,6 +137,19 @@ public class SongService {
         }
     }
 
+    public PageResponseDTO<SongResponseDTO> getSongsByArtistId(PageRequestDTO pageRequest, UUID id){
+
+        artistService.findById(id);
+
+        Pageable pageable = PageRequest.of(pageRequest.page(),pageRequest.size(),Sort.by("title"));
+
+        Page<SongResponseDTO> songResponse = songRepository
+                .findAllByArtistId(pageable, id)
+                .map(this::songResponse);
+
+        return PageResponseDTO.from(songResponse);
+    }
+
     private void validateImage(MultipartFile imageSong){
 
         long maxImageByte = DataSize.ofMegabytes(5).toBytes();

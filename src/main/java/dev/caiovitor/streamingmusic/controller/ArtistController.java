@@ -1,10 +1,9 @@
 package dev.caiovitor.streamingmusic.controller;
 
-import dev.caiovitor.streamingmusic.dto.ArtistProfileResponseDTO;
-import dev.caiovitor.streamingmusic.dto.ArtistResponseDTO;
-import dev.caiovitor.streamingmusic.dto.CreateArtistDTO;
+import dev.caiovitor.streamingmusic.dto.*;
 import dev.caiovitor.streamingmusic.security.CustomUserDetails;
 import dev.caiovitor.streamingmusic.service.ArtistService;
+import dev.caiovitor.streamingmusic.service.SongService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -23,6 +22,7 @@ import java.util.UUID;
 public class ArtistController {
 
     private final ArtistService artistService;
+    private final SongService songService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Void> createArtist(
@@ -55,5 +55,14 @@ public class ArtistController {
         ArtistProfileResponseDTO ArtistProfileResponse = artistService.toProfileResponse(userDetails);
         return ResponseEntity.ok(ArtistProfileResponse);
 
+    }
+
+    @GetMapping("/{id}/songs")
+    public ResponseEntity<PageResponseDTO<SongResponseDTO>> getArtistSongs(
+            @PathVariable UUID id,
+            @Valid PageRequestDTO pageRequest){
+
+        PageResponseDTO<SongResponseDTO> songResponse = songService.getSongsByArtistId(pageRequest,id);
+        return ResponseEntity.ok(songResponse);
     }
 }
