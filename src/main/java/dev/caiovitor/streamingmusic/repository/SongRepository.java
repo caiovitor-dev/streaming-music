@@ -19,4 +19,6 @@ public interface SongRepository extends JpaRepository<Song, UUID> , JpaSpecifica
     @Override
     @EntityGraph(attributePaths = "artist")
     Page<Song> findAll(Specification<Song> spec, Pageable pageable);
+
+    Page<Song> findAllByArtistId(Pageable pageable,UUID artistId);
 }
