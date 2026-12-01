@@ -1,5 +1,6 @@
 package dev.caiovitor.streamingmusic.mapper;
 
+import dev.caiovitor.streamingmusic.dto.ArtistProfileResponseDTO;
 import dev.caiovitor.streamingmusic.dto.ArtistResponseDTO;
 import dev.caiovitor.streamingmusic.dto.CreateArtistDTO;
 import dev.caiovitor.streamingmusic.entity.Artist;
@@ -16,4 +17,8 @@ public interface ArtistMapper {
 
     @Mapping(target = "profileImageUrl",source = "profileImageKey")
     ArtistResponseDTO toDTO(Artist artist);
+
+    @Mapping(target = "profileImageUrl",ignore = true)
+    @Mapping(target = "profileBannerUrl",ignore = true)
+    ArtistProfileResponseDTO toArtistProfileResponse(Artist artist);
 }
