@@ -47,4 +47,13 @@ public class ArtistController {
         ArtistProfileResponseDTO artistProfileResponse = artistService.toProfileResponse(id);
         return ResponseEntity.ok(artistProfileResponse);
     }
+
+    @PreAuthorize("hasRole('ARTIST')")
+    @GetMapping("/me")
+    public ResponseEntity<ArtistProfileResponseDTO>  getArtistProfile(@AuthenticationPrincipal CustomUserDetails userDetails){
+
+        ArtistProfileResponseDTO ArtistProfileResponse = artistService.toProfileResponse(userDetails);
+        return ResponseEntity.ok(ArtistProfileResponse);
+
+    }
 }
