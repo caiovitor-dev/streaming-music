@@ -1,5 +1,6 @@
 package dev.caiovitor.streamingmusic.service;
 
+import dev.caiovitor.streamingmusic.dto.ArtistProfileResponseDTO;
 import dev.caiovitor.streamingmusic.dto.ArtistResponseDTO;
 import dev.caiovitor.streamingmusic.dto.CreateArtistDTO;
 import dev.caiovitor.streamingmusic.entity.Artist;
@@ -60,8 +61,39 @@ public class ArtistService {
         return artist.getId();
     }
 
+    public Artist findById(UUID id){
+        return artistRepository.findById(id)
+                .orElseThrow(() -> new ArtistNotFoundException("Artist not found"));
+    }
+
+    public ArtistProfileResponseDTO toResponse(UUID id){
+
+        Artist artist = findById(id);
+
+        ArtistProfileResponseDTO artistProfileResponse = artistMapper.toArtistProfileResponse(artist);
+
+        return artistProfileResponse.withProfileImageUrlAndBannerUrl(
+                resolveFileUrl(artistProfileResponse.profileImageUrl()),
+                resolveFileUrl(artistProfileResponse.profileBannerUrl())
+        );
+
+    }
 
 
+    public Artist findArtistByUserId(UUID id) {
+       return artistRepository.findByUserId(id)
+                .orElseThrow(() -> new ArtistNotFoundException("Artist not found"));
+
+    }
+    public ArtistResponseDTO toResponse(Artist artist){
+
+        ArtistResponseDTO dto = artistMapper.toDTO(artist);
+        return dto.withProfileImageUrl(resolveFileUrl(dto.profileImageUrl()));
+    }
+
+    private String resolveFileUrl(String fileKey){
+        return fileKey == null ? null : s3Service.presignedUrl(fileKey).toString();
+    }
 
     private void validateImage(MultipartFile image){
 
@@ -79,20 +111,5 @@ public class ArtistService {
             throw  new FileSizeExceededException("The image exceeded the 5 MB size limit.");
         }
 
-    }
-
-    public Artist findArtistByUserId(UUID id) {
-       return artistRepository.findByUserId(id)
-                .orElseThrow(() -> new ArtistNotFoundException("Artist not found"));
-
-    }
-    public ArtistResponseDTO toResponse(Artist artist){
-
-        ArtistResponseDTO dto = artistMapper.toDTO(artist);
-        return dto.withProfileImageUrl(resolveFileUrl(dto.profileImageUrl()));
-    }
-
-    private String resolveFileUrl(String fileKey){
-        return fileKey == null ? null : s3Service.presignedUrl(fileKey).toString();
     }
 }
