@@ -3,6 +3,7 @@ package dev.caiovitor.streamingmusic.service;
 import dev.caiovitor.streamingmusic.dto.ArtistProfileResponseDTO;
 import dev.caiovitor.streamingmusic.dto.ArtistResponseDTO;
 import dev.caiovitor.streamingmusic.dto.CreateArtistDTO;
+import dev.caiovitor.streamingmusic.dto.UpdateArtistDTO;
 import dev.caiovitor.streamingmusic.entity.Artist;
 import dev.caiovitor.streamingmusic.entity.Role;
 import dev.caiovitor.streamingmusic.entity.User;
@@ -94,6 +95,19 @@ public class ArtistService {
 
         ArtistResponseDTO dto = artistMapper.toDTO(artist);
         return dto.withProfileImageUrl(resolveFileUrl(dto.profileImageUrl()));
+    }
+
+
+    @Transactional
+    public void updateArtist(UpdateArtistDTO updateArtist,CustomUserDetails customUserDetails){
+
+        Artist artist = artistRepository.findByUserId(customUserDetails.getUser().getId())
+                        .orElseThrow(() -> new ArtistNotFoundException("Artist not found"));
+
+        artistMapper.updateArtist(updateArtist,artist);
+
+        artistRepository.save(artist);
+
     }
 
     private String resolveFileUrl(String fileKey){

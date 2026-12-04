@@ -65,4 +65,14 @@ public class ArtistController {
         PageResponseDTO<SongResponseDTO> songResponse = songService.getSongsByArtistId(pageRequest,id);
         return ResponseEntity.ok(songResponse);
     }
+
+    @PatchMapping("/me")
+    public ResponseEntity<Void> updateArtistProfile(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody @Valid UpdateArtistDTO updateArtist){
+
+        artistService.updateArtist(updateArtist,userDetails);
+        return  ResponseEntity.noContent().build();
+
+    }
 }
